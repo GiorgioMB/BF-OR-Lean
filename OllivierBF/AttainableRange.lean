@@ -318,8 +318,8 @@ lemma Consistent.common_nbr (hc : Consistent G i j G' e) {x y : V} (hx : x ∈ u
       exact ⟨e w, (hc.adj_iff hxL (listed_known hwl)).mpr hxw, (hc.adj_iff hwl hyK).mpr hwy⟩
     · exact ⟨e w, (hc.adj_iff hxL (nbr_known hxL hxw)).mpr hxw, (mem_pairsOf.mp hm).2⟩
 
-/-- On `N[i] × N[j]`, a three-apart graph metric of a consistent graph is the charged distance of
-its own pairs. -/
+/-- On `N[i] × N[j]`, a three-apart graph metric of a consistent graph equals the distance of
+Theorem 5.2 for its own pairs. -/
 theorem Consistent.dist_eq (hij : G.Adj i j) (hc : Consistent G i j G' e) {d' : V' → V' → ℝ}
     (hd : GraphMetric G' d') (h3 : ThreeApart G' d') {p q : V} (hp : p = i ∨ G.Adj i p)
     (hq : q = j ∨ G.Adj j q) : d' (e p) (e q) = chargedDist G i j (pairsOf G i j G' e) p q := by
@@ -865,7 +865,7 @@ theorem realize_connected (hij : G.Adj i j) {F : Finset (Sym2 V)} (hF : Admissib
   have : Nonempty (RealV G i j F) := ⟨r⟩
   exact ⟨fun x y => (hall x).trans (hall y).symm⟩
 
-/-- The pairs of `realize F` are exactly `F`. -/
+/-- The pairs of `realize F` are `F`. -/
 theorem pairsOf_realize {F : Finset (Sym2 V)} (hF : Admissible G i j F) :
     pairsOf G i j (realize G i j F) (embed G i j F) = F := by
   ext z
@@ -1052,7 +1052,7 @@ lemma chargedDist_tri_overlap (F : Finset (Sym2 V)) {x z w : V} (hx : x = i ∨ 
   · norm_num
   · norm_num
 
-/-- With the charged distance too, `W₁(μ_i, μ_j) = W₁(r₊, r₋)`. -/
+/-- With the distance of Theorem 5.2 too, `W₁(μ_i, μ_j) = W₁(r₊, r₋)`. -/
 theorem W1_chargedDist_eq_resid (hi : OneStepAt G μ i) (hj : OneStepAt G μ j)
     (F : Finset (Sym2 V)) :
     W1 (chargedDist G i j F) (μ i) (μ j) = W1 (chargedDist G i j F) (resP μ i j) (resN μ i j) := by

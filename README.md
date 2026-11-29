@@ -7,8 +7,8 @@ A Lean 4 formalization of the main results of
 > Giorgio Micaletto and Tebe Nigrelli. *From Proxy to Guarantee: Two-Sided Ollivier–Ricci Bounds
 > from Balanced Forman Curvature.* 2026.
 
-Appendix C of the paper describes the formalization. It builds with Lean `v4.36.0-rc1` and the
-Mathlib commit pinned in `lake-manifest.json`, has no `sorry`, and declares no axioms. CI builds it
+Appendix C of the paper describes the formalization. It builds with the Lean version in
+`lean-toolchain` and the Mathlib commit in `lake-manifest.json`, has no `sorry`, and declares no axioms. CI builds it
 and checks that the theorems below depend only on `propext`, `Classical.choice`, and `Quot.sound`
 (`scripts/CheckAxioms.lean`, `scripts/check_axioms.py`).
 

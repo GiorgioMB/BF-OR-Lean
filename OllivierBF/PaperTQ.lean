@@ -83,8 +83,8 @@ theorem savings_paper (hd : GraphMetric G d) (hij : G.Adj i j) (hi : OneStepAt G
     (fun x y hx hy => resid_dist_le_three hd hij hi hj hx hy) (exists_resid_coupling_of hi hj)
 
 /-- **Theorem 5.3 (i).** For every feasible plan `π` and every cost `c` at least the distance on
-the support of `π`, `κ_μ(i, j) ≥ 1 − 3τ + ∑ (3 − c) π`. With `c` the distance that the local data
-certifies, this is `κ̲_TQ`. -/
+the support of `π`, `κ_μ(i, j) ≥ 1 − 3τ + ∑ (3 − c) π`. With `c` the distance of Theorem 5.2 for
+`F = ∅`, this is `κ̲_TQ`. -/
 theorem tq_lower_paper (hd : GraphMetric G d) (hij : G.Adj i j)
     (hi : OneStepAt G μ i) (hj : OneStepAt G μ j) {π : V → V → ℝ}
     (hπ : IsSubPlan (resP μ i j) (resN μ i j) π) {c : V → V → ℝ}
@@ -233,7 +233,8 @@ theorem tq_upper_paper (hd : GraphMetric G d) (h3 : ThreeApart G d)
     · exact Or.inl h
     · exact Or.inr (hCk w h hw)
 
-/-- A vertex of `X₃` is at charged distance `3` from `U_j` for every admissible `F`. -/
+/-- A vertex of `X₃` is at distance `3` from `U_j` in the distance of Theorem 5.2, for every
+admissible `F`. -/
 lemma three_le_chargedDist_of_farX {F : Finset (Sym2 V)} (hF : Admissible G i j F)
     {X : Finset V} (hX : IsFarX G i j X) {x y : V} (hx : x ∈ X) (hy : y ∈ uniq G j i) :
     3 ≤ chargedDist G i j F x y := by
@@ -298,7 +299,8 @@ lemma no_pair_of_farY {F : Finset (Sym2 V)} (hF : Admissible G i j F) {Y : Finse
     exact hw
   omega
 
-/-- A vertex of `Y₃` is at charged distance `3` from `U_i` for every admissible `F`. -/
+/-- A vertex of `Y₃` is at distance `3` from `U_i` in the distance of Theorem 5.2, for every
+admissible `F`. -/
 lemma three_le_chargedDist_of_farY {F : Finset (Sym2 V)} (hF : Admissible G i j F)
     {Y : Finset V} (hY : IsFarY G i j Y) {x y : V} (hy : y ∈ Y) (hx : x ∈ uniq G i j) :
     3 ≤ chargedDist G i j F x y := by
@@ -339,8 +341,8 @@ theorem kappaF_le_tq_upper (hi : OneStepAt G μ i) (hj : OneStepAt G μ j)
   rw [W1_chargedDist_eq_resid hi hj F]
   linarith
 
-/-- **Theorem 5.3 (iii).** `κ̲_TQ ≤ κ̲*` for every plan charged at least the distance that the
-local data certifies, and `κ̄* ≤ κ̄_TQ` for every `η' ≥ η`. -/
+/-- **Theorem 5.3 (iii).** `κ̲_TQ ≤ κ̲*` for every plan whose costs are at least the distance of
+Theorem 5.2 for `F = ∅`, and `κ̄* ≤ κ̄_TQ` for every `η' ≥ η`. -/
 theorem tq_range_paper (hi : OneStepAt G μ i) (hj : OneStepAt G μ j) :
     (∀ π c : V → V → ℝ, IsSubPlan (resP μ i j) (resN μ i j) π →
         (∀ x y, 0 < π x y → chargedDist G i j ∅ x y ≤ c x y) →
