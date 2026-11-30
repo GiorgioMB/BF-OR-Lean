@@ -25,18 +25,19 @@ the shortest-path distance (`threeApart_dist`). -/
 def ThreeApart (G : SimpleGraph V) (d : V → V → ℝ) : Prop :=
   ∀ x y, x ≠ y → ¬ G.Adj x y → (∀ w, ¬ (G.Adj x w ∧ G.Adj w y)) → 3 ≤ d x y
 
-/-- The capped supply of `x`: the smaller of `r₊(x)` and the demand `r₋` of its neighbors. -/
+/-- `r̂₊(x) = min{r₊(x), r₋(N(x))}`, the capped supply of `x` (Theorem 5.3 (iv)). -/
 noncomputable def capS (G : SimpleGraph V) [DecidableRel G.Adj] (μ : V → V → ℝ) (i j x : V) : ℝ :=
   min (resP μ i j x) (∑ y, if G.Adj x y then resN μ i j y else 0)
 
-/-- The capped demand of `y`: the smaller of `r₋(y)` and the supply `r₊` of its neighbors. -/
+/-- `r̂₋(y) = min{r₋(y), r₊(N(y))}`, the capped demand of `y` (Theorem 5.3 (iv)). -/
 noncomputable def capD (G : SimpleGraph V) [DecidableRel G.Adj] (μ : V → V → ℝ) (i j y : V) : ℝ :=
   min (resN μ i j y) (∑ x, if G.Adj x y then resP μ i j x else 0)
 
 /-- `|r(u)| = r₊(u) + r₋(u)`. -/
 noncomputable def resAbs (μ : V → V → ℝ) (i j u : V) : ℝ := resP μ i j u + resN μ i j u
 
-/-- `O_u`: the residual of the sign opposite to `r(u)` on `N(u) \ {i, j}`. -/
+/-- `O_u` of Theorem 5.3 (iv): `r₋(N(u) \ {i, j})` if `r(u) > 0`, `r₊(N(u) \ {i, j})` if
+`r(u) < 0`, and `0` if `r(u) = 0`. -/
 noncomputable def oppNbr (G : SimpleGraph V) [DecidableRel G.Adj] (μ : V → V → ℝ) (i j u : V) : ℝ :=
   (if 0 < resP μ i j u then
       ∑ y, (if y ∉ ({i, j} : Finset V) ∧ G.Adj u y then resN μ i j y else 0) else 0)
@@ -306,7 +307,7 @@ lemma col_adj_le_capD (hρ : IsCoupling (resP μ i j) (resN μ i j) ρ) (y : V) 
     · exact le_rfl
 
 /-- On the edges avoiding `I`, a coupling of the residuals moves at most the sum over the blocks
-of the smaller of their capped supply and capped demand. -/
+of `min{r̂₊(block), r̂₋(block)}`. -/
 lemma outside_le_blocks {β : Type*} [DecidableEq β]
     (hρ : IsCoupling (resP μ i j) (resN μ i j) ρ) (I : Finset V) (b : V → β)
     (hb : ∀ x y, 0 < resP μ i j x → 0 < resN μ i j y → G.Adj x y → x ∉ I → y ∉ I → b x = b y) :

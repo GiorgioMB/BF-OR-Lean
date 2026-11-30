@@ -25,8 +25,8 @@ def mass (π : V → V → ℝ) : ℝ := ∑ x, ∑ y, π x y
 saves `2` along an edge and `1` along a path of length `2`. -/
 def savings (d : V → V → ℝ) (π : V → V → ℝ) : ℝ := ∑ x, ∑ y, (3 - d x y) * π x y
 
-/-- A plan feasible in Proposition 4.2: nonnegative, with row sums at most `μ` and column sums at
-most `ν`. -/
+/-- A partial plan, an element of `Π_≤(μ, ν)` (Proposition 4.2): nonnegative, with row sums at
+most `μ` and column sums at most `ν`. -/
 def IsSubPlan (μ ν : V → ℝ) (π : V → V → ℝ) : Prop :=
   (∀ x y, 0 ≤ π x y) ∧ (∀ x, ∑ y, π x y ≤ μ x) ∧ (∀ y, ∑ x, π x y ≤ ν y)
 

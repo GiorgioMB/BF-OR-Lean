@@ -16,18 +16,17 @@ namespace OllivierBF
 
 variable {V : Type*} [Fintype V] [DecidableEq V]
 
-/-- `X ⊆ X₃`, where `X₃` is the set of vertices of `U_i` without cross edges whose neighbors are
-all `i`, vertices of `C` without neighbors in `U_j`, or vertices of `U_i` without cross edges
-(Theorem 5.3 (ii)). They are at distance `3` from `U_j` in every consistent graph. -/
+/-- `X ⊆ X₃ = {x ∈ U_i⁰ : N(x) ⊆ {i} ∪ C⁰ ∪ U_i⁰}` (Theorem 5.3 (ii)), where `U_i⁰` is the set of
+vertices of `U_i` without cross edges and `C⁰ = {k ∈ C : N(k) ∩ U_j = ∅}`. Its vertices are at
+distance `3` from `U_j` in every consistent graph. -/
 def IsFarX (G : SimpleGraph V) [DecidableRel G.Adj] (i j : V) (X : Finset V) : Prop :=
   ∀ x ∈ X, x ∈ uniq G i j ∧ (∀ y ∈ uniq G j i, ¬ G.Adj x y) ∧
     ∀ w, G.Adj x w → w = i ∨ (w ∈ common G i j ∧ ∀ y ∈ uniq G j i, ¬ G.Adj w y) ∨
       (w ∈ uniq G i j ∧ ∀ y ∈ uniq G j i, ¬ G.Adj w y)
 
-/-- `Y ⊆ Y₃`, where `Y₃` is the set of vertices `y` of `U_j` without cross edges, with
-`d_y = 1 + |N(y) ∩ C|`, and with no neighbor in `C` adjacent to `U_i` (Theorem 5.3 (ii)). Their
-degree reveals all their neighbors, so they are at distance `3` from `U_i` in every consistent
-graph. -/
+/-- `Y ⊆ Y₃ = {y ∈ U_j⁰ : d_y = 1 + |N(y) ∩ C|, N(y) ∩ C ∩ N(U_i) = ∅}` (Theorem 5.3 (ii)), where
+`U_j⁰` is the set of vertices of `U_j` without cross edges. The degree of such a `y` reveals all
+its neighbors, so it is at distance `3` from `U_i` in every consistent graph. -/
 def IsFarY (G : SimpleGraph V) [DecidableRel G.Adj] (i j : V) (Y : Finset V) : Prop :=
   ∀ y ∈ Y, y ∈ uniq G j i ∧ (∀ x ∈ uniq G i j, ¬ G.Adj x y) ∧
     G.degree y = 1 + (G.neighborFinset y ∩ common G i j).card ∧
@@ -82,9 +81,8 @@ theorem savings_paper (hd : GraphMetric G d) (hij : G.Adj i j) (hi : OneStepAt G
   exact isLUB_savings (resP_sum_eq_resN_sum hi hj) hd.nonneg
     (fun x y hx hy => resid_dist_le_three hd hij hi hj hx hy) (exists_resid_coupling_of hi hj)
 
-/-- **Theorem 5.3 (i).** For every feasible plan `π` and every cost `c` at least the distance on
-the support of `π`, `κ_μ(i, j) ≥ 1 − 3τ + ∑ (3 − c) π`. With `c` the distance of Theorem 5.2 for
-`F = ∅`, this is `κ̲_TQ`. -/
+/-- **Theorem 5.3 (i).** For every partial plan `π ∈ Π_≤(r₊, r₋)` and every `c ≥ dist` on
+`supp π`, `κ_μ(i, j) ≥ 1 − 3τ + ∑ (3 − c) π`. With `c = dist_∅` this is `κ̲_TQ`. -/
 theorem tq_lower_paper (hd : GraphMetric G d) (hij : G.Adj i j)
     (hi : OneStepAt G μ i) (hj : OneStepAt G μ j) {π : V → V → ℝ}
     (hπ : IsSubPlan (resP μ i j) (resN μ i j) π) {c : V → V → ℝ}
@@ -207,9 +205,9 @@ lemma maxFlow_le (hα : ∀ x, 0 ≤ α x) (hβ : ∀ y, 0 ≤ β y) (hmass : �
 
 end flows
 
-/-- **Theorem 5.3 (ii).** The maximum flow `η` is attained, and for every `η' ≥ η`,
-`κ_μ(i, j) ≤ κ̄_TQ = 1 − 2τ + η' − D₃`, where `D₃ = max{[r₊(X) − r₋(S)]₊, [r₋(Y) − r₊(S)]₊}` for
-`X ⊆ X₃` and `Y ⊆ Y₃`. -/
+/-- **Theorem 5.3 (ii).** The maximum flow `η` is attained, and `κ_μ(i, j) ≤ 1 − 2τ + η' − D₃`
+for every `η' ≥ η`, where `D₃ = max{[r₊(X) − r₋(S)]₊, [r₋(Y) − r₊(S)]₊}` for `X ⊆ X₃` and
+`Y ⊆ Y₃`. At `η' = η` the right side is `κ̄_TQ`. -/
 theorem tq_upper_paper (hd : GraphMetric G d) (h3 : ThreeApart G d)
     (hi : OneStepAt G μ i) (hj : OneStepAt G μ j)
     {X Y : Finset V} (hX : IsFarX G i j X) (hY : IsFarY G i j Y) :
@@ -233,8 +231,7 @@ theorem tq_upper_paper (hd : GraphMetric G d) (h3 : ThreeApart G d)
     · exact Or.inl h
     · exact Or.inr (hCk w h hw)
 
-/-- A vertex of `X₃` is at distance `3` from `U_j` in the distance of Theorem 5.2, for every
-admissible `F`. -/
+/-- `dist_F(x, y) = 3` for `x ∈ X₃`, `y ∈ U_j`, and every admissible `F`. -/
 lemma three_le_chargedDist_of_farX {F : Finset (Sym2 V)} (hF : Admissible G i j F)
     {X : Finset V} (hX : IsFarX G i j X) {x y : V} (hx : x ∈ X) (hy : y ∈ uniq G j i) :
     3 ≤ chargedDist G i j F x y := by
@@ -299,8 +296,7 @@ lemma no_pair_of_farY {F : Finset (Sym2 V)} (hF : Admissible G i j F) {Y : Finse
     exact hw
   omega
 
-/-- A vertex of `Y₃` is at distance `3` from `U_i` in the distance of Theorem 5.2, for every
-admissible `F`. -/
+/-- `dist_F(x, y) = 3` for `x ∈ U_i`, `y ∈ Y₃`, and every admissible `F`. -/
 lemma three_le_chargedDist_of_farY {F : Finset (Sym2 V)} (hF : Admissible G i j F)
     {Y : Finset V} (hY : IsFarY G i j Y) {x y : V} (hy : y ∈ Y) (hx : x ∈ uniq G i j) :
     3 ≤ chargedDist G i j F x y := by
@@ -341,8 +337,9 @@ theorem kappaF_le_tq_upper (hi : OneStepAt G μ i) (hj : OneStepAt G μ j)
   rw [W1_chargedDist_eq_resid hi hj F]
   linarith
 
-/-- **Theorem 5.3 (iii).** `κ̲_TQ ≤ κ̲*` for every plan whose costs are at least the distance of
-Theorem 5.2 for `F = ∅`, and `κ̄* ≤ κ̄_TQ` for every `η' ≥ η`. -/
+/-- **Theorem 5.3 (iii).** `1 − 3τ + ∑ (3 − c) π ≤ κ̲*` for every partial plan `π` and every
+`c ≥ dist_∅` on `supp π`, so `κ̲_TQ ≤ κ̲*`; and `κ̄* ≤ 1 − 2τ + η' − D₃` for every `η' ≥ η`, so
+`κ̄* ≤ κ̄_TQ`. -/
 theorem tq_range_paper (hi : OneStepAt G μ i) (hj : OneStepAt G μ j) :
     (∀ π c : V → V → ℝ, IsSubPlan (resP μ i j) (resN μ i j) π →
         (∀ x y, 0 < π x y → chargedDist G i j ∅ x y ≤ c x y) →
@@ -364,8 +361,7 @@ theorem tq_range_paper (hi : OneStepAt G μ i) (hj : OneStepAt G μ j) :
 
 /-- A coupling of the residuals moves at most `η'` along edges: any
 `B ≥ F + min{O_i, |r(i)| − F} + min{O_j, |r(j)| − F}` on `[0, F_ij]`, plus, over blocks that no
-supply–demand edge outside `{i, j}` crosses, the smaller of their capped supply and capped
-demand. -/
+edge `p ∼ q` with `r(p) > 0 > r(q)` outside `{i, j}` crosses, `min{r̂₊(block), r̂₋(block)}`. -/
 theorem adjMass_le_blocks {β : Type*} [DecidableEq β] (hij : i ≠ j)
     (hρ : IsCoupling (resP μ i j) (resN μ i j) ρ) (b : V → β)
     (hb : ∀ x y, 0 < resP μ i j x → 0 < resN μ i j y → G.Adj x y →
@@ -478,9 +474,9 @@ theorem adjMass_le_blocks {β : Type*} [DecidableEq β] (hij : i ≠ j)
             (∑ y ∈ Finset.univ.filter (fun y => b y = l ∧ y ∉ ({i, j} : Finset V)), capD G μ i j y) :=
         add_le_add hat (outside_le_blocks hρ ({i, j} : Finset V) b hb)
 
-/-- **Theorem 5.3 (iv).** The bound `η'` is at least the maximum flow `η`, so it can be taken in
-(ii) and (iii). The paper takes for `B` the largest value of the expression and for the blocks
-the connected components; the running time is not formalized. -/
+/-- **Theorem 5.3 (iv).** The bound `η'` is at least the maximum flow `η`, so (ii) and (iii) hold
+with `η'` in place of `η`. The paper takes for `B` the maximum of the expression and for the
+blocks the connected components of (iv); the running time is not formalized. -/
 theorem tq_upper_blocks_paper {β : Type*} [DecidableEq β] (hi : OneStepAt G μ i)
     (hj : OneStepAt G μ j) (hij : i ≠ j) (b : V → β)
     (hb : ∀ x y, 0 < resP μ i j x → 0 < resN μ i j y → G.Adj x y →

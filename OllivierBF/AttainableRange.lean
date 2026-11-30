@@ -1,10 +1,10 @@
 /-
-  Theorem 5.2, the attainable range, with the proof of Appendix A.1. A consistent graph is any
-  connected graph with a map, injective on the vertices of known degree, that preserves the lists
-  of `i`, `j`, `U_i`, and `C` and the degrees in them (`Consistent`). Its curvature is `κ_F` for
-  its own pairs `F`, which are admissible (`range_bounds`), and the graph of the listed edges, the
-  pairs of an admissible `F`, and pendant vertices that complete the degrees has curvature `κ_F`
-  (`realize_kappa`).
+  Theorem 5.2, the attainable range, with the proof of Appendix A.1. With `L` the listed vertices
+  and `K = L ∪ N(L)` (Definition 5.1), a consistent graph is any connected graph with a map,
+  injective on `K`, that preserves the lists of the vertices of `L` and the degrees of the
+  vertices of `K` (`Consistent`). Its curvature is `κ_F` for its own pairs `F`, which are
+  admissible (`range_bounds`), and the graph of the listed edges, the pairs of an admissible `F`,
+  and pendant vertices that complete the degrees has curvature `κ_F` (`realize_kappa`).
 -/
 module
 
@@ -23,12 +23,10 @@ universe u
 variable {V : Type u} [Fintype V] [DecidableEq V]
 variable (G : SimpleGraph V) [DecidableRel G.Adj] (i j : V)
 
-/-- The vertices whose lists are in the local data (Definition 5.1): `i`, `j`, `U_i`, and `C`,
-that is, `N[i]`. -/
+/-- The listed vertices `L = {i, j} ∪ C ∪ U_i` of Definition 5.1, that is, `N[i]`. -/
 def listed : Finset V := insert i (insert j (uniq G i j ∪ common G i j))
 
-/-- The vertices whose degrees are in the local data: the listed vertices and the vertices in
-their lists. -/
+/-- `K = L ∪ N(L)` (Definition 5.1): the vertices whose degrees are in the local data. -/
 def known : Finset V := listed G i j ∪ (listed G i j).biUnion (fun v => G.neighborFinset v)
 
 /-- `Z`: the vertices outside `N[i] ∪ N[j]` adjacent to `U_i`. -/
@@ -36,15 +34,15 @@ def outsideZ : Finset V :=
   ((uniq G i j).biUnion (fun v => G.neighborFinset v)).filter
     (fun z => z ≠ i ∧ z ≠ j ∧ ¬ G.Adj i z ∧ ¬ G.Adj j z)
 
-/-- The candidate pairs `{u, y}`, with `y ∈ U_j` and `u ∈ (U_j ∪ Z) \ {y}`: never edges in the
-lists, so each may or may not be an edge of a consistent graph. -/
+/-- The candidate pairs `(u, y)` of Theorem 5.2: `y ∈ U_j` and `u ∈ (U_j ∪ Z) \ {y}`. None is an
+edge in the lists, so each may or may not be an edge of a consistent graph. -/
 def cand : Finset (Sym2 V) :=
   (((uniq G j i ∪ outsideZ G i j) ×ˢ uniq G j i).filter (fun p => p.1 ≠ p.2)).image (fun p => s(p.1, p.2))
 
-/-- The number of edges of `v` in the lists, that is, to listed vertices. -/
+/-- `|N(v) ∩ L|`, the number of edges from `v` to listed vertices. -/
 def listedDeg (v : V) : ℕ := ((listed G i j).filter (G.Adj v)).card
 
-/-- The free degree `d̄_v`: the degree of `v` minus the number of its edges in the lists. -/
+/-- The free degree `d̄_v = d_v − |N(v) ∩ L|`. -/
 def freeDeg (v : V) : ℕ := G.degree v - listedDeg G i j v
 
 /-- The number of pairs of `F` at `v`. -/
@@ -59,25 +57,25 @@ def Admissible (F : Finset (Sym2 V)) : Prop :=
 def admissibleSets : Finset (Finset (Sym2 V)) :=
   (cand G i j).powerset.filter (fun F => ∀ v, pairDeg F v ≤ freeDeg G i j v)
 
-/-- The distance of `(x, y) ∈ U_i × U_j` given the pairs `F`: `1` on a cross edge, `2` if `x` and
-`y` have a common neighbor in `C ∪ U_i` or `x` has a neighbor `u` with `{u, y} ∈ F`, and `3`
-otherwise. -/
+/-- `d_F(x, y)` for `(x, y) ∈ U_i × U_j` (Theorem 5.2): `1` if `(x, y)` is a cross edge, `2` if
+`x` and `y` have a common neighbor in `C ∪ U_i` or `x` has a neighbor `u` with `(u, y) ∈ F`, and
+`3` otherwise. -/
 def crossDist (F : Finset (Sym2 V)) (x y : V) : ℝ :=
   if G.Adj x y then 1
   else if (∃ w ∈ uniq G i j ∪ common G i j, G.Adj x w ∧ G.Adj w y) ∨ (∃ w, G.Adj x w ∧ s(w, y) ∈ F)
   then 2 else 3
 
-/-- The distance of Theorem 5.2: `0` on the diagonal, `crossDist F` on `U_i × U_j` in either
-order, and on the other pairs the distance that the local data fixes, `1` on edges and `2`
-otherwise. -/
+/-- `dist_F`: `d_F` on `U_i × U_j` in either order, `0` on the diagonal, and on the other pairs
+the distance that the local data fixes, `1` on edges and `2` otherwise. Theorem 5.2 computes
+`σ*_F` with it. -/
 def chargedDist (F : Finset (Sym2 V)) (p q : V) : ℝ :=
   if p = q then 0
   else if p ∈ uniq G i j ∧ q ∈ uniq G j i then crossDist G i j F p q
   else if q ∈ uniq G i j ∧ p ∈ uniq G j i then crossDist G i j F q p
   else if G.Adj p q then 1 else 2
 
-/-- `κ_F = 1 − W₁(μ_i, μ_j)` with the distance `chargedDist F`. By Theorem 5.2 it equals
-`1 − 3τ + σ*_F`, and `κ_∅` is the lower end `κ̲*`. -/
+/-- `κ_F = 1 − W₁(μ_i, μ_j)` with `dist_F`. By Theorem 5.2 it equals `1 − 3τ + σ*_F`, and `κ_∅`
+is the lower end `κ̲*`. -/
 noncomputable def kappaF (μ : V → V → ℝ) (F : Finset (Sym2 V)) : ℝ := cORm (chargedDist G i j F) μ i j
 
 lemma empty_mem_admissibleSets : (∅ : Finset (Sym2 V)) ∈ admissibleSets G i j := by
@@ -92,8 +90,8 @@ noncomputable def kappaMax (μ : V → V → ℝ) : ℝ :=
   (admissibleSets G i j).sup' ⟨∅, empty_mem_admissibleSets G i j⟩ (kappaF G i j μ)
 
 /-- `G'` is consistent with the local data of `(i, j)` in `G` through `e` (Definition 5.1): `e`
-is injective on the known vertices and carries the lists of the listed vertices and the degrees
-of the known ones. -/
+is injective on `K`, carries the lists of the vertices of `L`, and preserves the degrees of the
+vertices of `K`. -/
 structure Consistent {V' : Type u} [Fintype V'] [DecidableEq V'] (G' : SimpleGraph V')
     [DecidableRel G'.Adj] (e : V → V') : Prop where
   inj : Set.InjOn e (known G i j)
@@ -318,8 +316,8 @@ lemma Consistent.common_nbr (hc : Consistent G i j G' e) {x y : V} (hx : x ∈ u
       exact ⟨e w, (hc.adj_iff hxL (listed_known hwl)).mpr hxw, (hc.adj_iff hwl hyK).mpr hwy⟩
     · exact ⟨e w, (hc.adj_iff hxL (nbr_known hxL hxw)).mpr hxw, (mem_pairsOf.mp hm).2⟩
 
-/-- On `N[i] × N[j]`, a three-apart graph metric of a consistent graph equals the distance of
-Theorem 5.2 for its own pairs. -/
+/-- On `N[i] × N[j]`, a three-apart graph metric of a consistent graph equals `dist_F` for its
+own pairs `F`. -/
 theorem Consistent.dist_eq (hij : G.Adj i j) (hc : Consistent G i j G' e) {d' : V' → V' → ℝ}
     (hd : GraphMetric G' d') (h3 : ThreeApart G' d') {p q : V} (hp : p = i ∨ G.Adj i p)
     (hq : q = j ∨ G.Adj j q) : d' (e p) (e q) = chargedDist G i j (pairsOf G i j G' e) p q := by
@@ -999,8 +997,8 @@ lemma crossDist_eq_three {F : Finset (Sym2 V)} {x y : V} (h1 : ¬ G.Adj x y)
   unfold crossDist
   rw [ite_eq_right h1, ite_eq_right (not_or.mpr ⟨h2, h3⟩)]
 
-/-- The triangle inequality for `chargedDist F` through the vertices of `S`, which is all that
-the residual reduction needs. -/
+/-- The triangle inequality for `dist_F` through the vertices of `S`, which is all that the
+residual reduction needs. -/
 lemma chargedDist_tri_overlap (F : Finset (Sym2 V)) {x z w : V} (hx : x = i ∨ G.Adj i x)
     (hz : z ∈ overlap G i j) :
     chargedDist G i j F x w ≤ chargedDist G i j F x z + chargedDist G i j F z w := by
@@ -1052,7 +1050,7 @@ lemma chargedDist_tri_overlap (F : Finset (Sym2 V)) {x z w : V} (hx : x = i ∨ 
   · norm_num
   · norm_num
 
-/-- With the distance of Theorem 5.2 too, `W₁(μ_i, μ_j) = W₁(r₊, r₋)`. -/
+/-- With `dist_F` too, `W₁(μ_i, μ_j) = W₁(r₊, r₋)`. -/
 theorem W1_chargedDist_eq_resid (hi : OneStepAt G μ i) (hj : OneStepAt G μ j)
     (F : Finset (Sym2 V)) :
     W1 (chargedDist G i j F) (μ i) (μ j) = W1 (chargedDist G i j F) (resP μ i j) (resN μ i j) := by
@@ -1061,7 +1059,7 @@ theorem W1_chargedDist_eq_resid (hi : OneStepAt G μ i) (hj : OneStepAt G μ j)
       (mem_closed_of_mu_pos hi hx) (mem_overlap_of_min_pos hi hj hz)]
   rfl
 
-/-- `κ_F − (1 − 3τ)` is the least upper bound of the savings with the distance `chargedDist F`. -/
+/-- `κ_F − (1 − 3τ)` is the least upper bound of the savings with `dist_F`. -/
 lemma kappaF_isLUB (hi : OneStepAt G μ i) (hj : OneStepAt G μ j) (F : Finset (Sym2 V)) :
     IsLUB (savings (chargedDist G i j F) '' {π | IsSubPlan (resP μ i j) (resN μ i j) π})
       (kappaF G i j μ F - (1 - 3 * resMass μ i j)) := by
@@ -1077,10 +1075,10 @@ lemma kappaF_isLUB (hi : OneStepAt G μ i) (hj : OneStepAt G μ j) (F : Finset (
 end
 
 /-- **Theorem 5.2.** For every `F`, `κ_F − (1 − 3τ)` is the maximum `σ*_F` of the savings with
-the distance `chargedDist F`. Over the connected graphs consistent with the local data of
-`(i, j)`, with their shortest-path distance and measures that agree with `μ`, the curvature lies
-between the lower end `κ̲* = κ_∅` and the upper end `κ̄* = kappaMax`, and the realizations of `∅`
-and of a maximizing admissible `F` attain them. -/
+`dist_F`. Over the connected graphs consistent with the local data of `(i, j)`, with their
+shortest-path distance and measures that agree with `μ`, the curvature lies between the lower end
+`κ̲* = κ_∅` and the upper end `κ̄* = kappaMax`, and the realizations of `∅` and of a maximizing
+admissible `F` attain them. -/
 theorem attainable_range_paper {μ : V → V → ℝ} (hij : G.Adj i j) (hi : OneStepAt G μ i)
     (hj : OneStepAt G μ j) :
     (∀ F : Finset (Sym2 V),

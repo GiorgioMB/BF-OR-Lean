@@ -18,8 +18,8 @@ namespace OllivierBF
 
 variable {V : Type*} [Fintype V] [DecidableEq V]
 
-/-- A one-step measure at `u`: `μ u` is a probability measure on `N[u]`, as for lazy, non-lazy,
-and uniform-idleness walks and walks whose weights depend on degrees. -/
+/-- A one-step measure at `u`: `μ u` is a probability measure with support in `N[u]` (Section 3),
+as for lazy, non-lazy, and uniform-idleness walks and walks whose weights depend on degrees. -/
 structure OneStepAt (G : SimpleGraph V) (μ : V → V → ℝ) (u : V) : Prop where
   nonneg : ∀ k, 0 ≤ μ u k
   mass : ∑ k, μ u k = 1

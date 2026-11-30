@@ -36,30 +36,33 @@ Theorem 5.3 (ii) also needs `ThreeApart`: distinct non-adjacent vertices without
 are at distance at least `3`. The shortest-path distance of a connected graph has both properties
 (`graphMetric_dist`, `threeApart_dist`).
 
-**Measures.** `OneStepAt G μ u`: `μ u` is a probability measure on `N[u]`. Proposition 4.2 and
+**Measures.** `OneStepAt G μ u`: `μ u` is a probability measure with support in `N[u]`. Proposition 4.2 and
 Theorem 5.3 hold for every one-step measure; locality enters only in Theorem 5.2.
 
 **`W₁`.** The infimum of the cost over couplings. That it depends only on the residuals, the finite
 form of Villani's Corollary 1.16, is proved by splicing (`W1_eq_W1_resid`); no duality is used.
 
-**Theorem 5.2.** A consistent graph is any connected graph `G'` with a map, injective on the
-vertices of known degree, that preserves the lists of `i`, `j`, `U_i`, and `C` and those degrees
-(`Consistent`). Locality is that the measures of `G'` at `i` and `j` are those of `G`, carried by
-the map (`Agrees`). The ends are `kappaF ∅` and `kappaMax`, that is, `1 − W₁` with the distance of
-the theorem, which equals `1 − 3τ + σ*_F`. A consistent graph has the curvature of its own pairs,
-which are admissible (`range_bounds`). The listed edges, the pairs of an admissible `F`, and
+**Theorem 5.2.** With `L` the listed vertices and `K = L ∪ N(L)` (Definition 5.1), a consistent
+graph is any connected graph `G'` with a map, injective on `K`, that preserves the lists of the
+vertices of `L` and the degrees of the vertices of `K` (`Consistent`); the paper's `K ⊆ V(G')` is
+the case of the inclusion. Locality is that the measures of `G'` at `i` and `j` are those of `G`,
+carried by the map (`Agrees`). The ends are `kappaF ∅` and `kappaMax`, that is, `1 − W₁` with
+`dist_F`, which is `d_F` on `U_i × U_j` (`crossDist`, `chargedDist`); this equals `1 − 3τ + σ*_F`.
+A consistent graph has the curvature of its own pairs `F_{G'}`, which are admissible
+(`range_bounds`). The listed edges, the pairs of an admissible `F`, and
 pendant vertices that complete the degrees form a connected consistent graph with the curvature of
 `F` (`realize_kappa`).
 
 **Theorem 5.3.** `η` is the maximum value of a flow along single edges (`maxFlow`), and it is
-attained (`isGreatest_maxFlow`). Every coupling of the residuals moves at most `η` along edges
-(`adjMass_le_maxFlow`), and every bound on that mass is at least `η` (`maxFlow_le`); the `η'` of
-(iv) is such a bound (`adjMass_le_blocks`). `X₃` and `Y₃` are `IsFarX` and `IsFarY`, as defined in
+attained (`isGreatest_maxFlow`). Parts (ii) and (iii) are stated for every `η' ≥ η`, which covers
+`κ̄_TQ` (`η' = η`) and the `η'` of (iv): every coupling of the residuals moves at most `η` along
+edges (`adjMass_le_maxFlow`), every bound on that mass is at least `η` (`maxFlow_le`), and the `η'`
+of (iv) is such a bound (`adjMass_le_blocks`). `X₃` and `Y₃` are `IsFarX` and `IsFarY`, as defined in
 the theorem, and any subsets of them may be used. In (iv), `B` is any upper bound of the
-expression that the paper maximizes, and the blocks are any partition that no supply–demand edge
-outside `{i, j}` crosses; the paper's choices, the largest value and the connected components, are
-instances. Part (i) holds for every feasible plan, so the order of the greedy routing does not
-affect validity.
+expression that the paper maximizes, and the blocks are any partition that no edge `p ∼ q` with
+`r(p) > 0 > r(q)` outside `{i, j}` crosses; the paper's choices, the maximum and the connected
+components, are instances. Part (i) holds for every partial plan, so the order of the greedy plan of
+(iv) does not affect validity.
 
 ## Not formalized
 
