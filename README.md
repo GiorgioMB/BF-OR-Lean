@@ -4,8 +4,8 @@
 
 A Lean 4 formalization of the main results of
 
-> Giorgio Micaletto and Tebe Nigrelli. *From Proxy to Guarantee: Two-Sided Ollivier–Ricci Bounds
-> from Balanced Forman Curvature.* 2026.
+> Giorgio Micaletto and Tebe Nigrelli. *Local Limits and Fast Bounds for Ollivier–Ricci
+> Curvature.* 2026.
 
 Appendix C of the paper describes the formalization. It builds with the Lean version in
 `lean-toolchain` and the Mathlib commit in `lake-manifest.json`, has no `sorry`, and declares no axioms. CI builds it
@@ -27,6 +27,13 @@ lake build
 | Theorem 5.3 (ii) | `tq_upper_paper` | `PaperTQ.lean` |
 | Theorem 5.3 (iii) | `tq_range_paper` | `PaperTQ.lean` |
 | Theorem 5.3 (iv), the bound `η'` | `tq_upper_blocks_paper` | `PaperTQ.lean` |
+| Lemma 6.1 | `determined_paper` | `Determinacy.lean` |
+| Theorem 6.2 (i), the condition | `threshold_dominance_paper` | `HyperbolicLimit.lean` |
+| Theorem 6.2 (i), its probability given the heights | `dominance_share_paper` | `HyperbolicLimit.lean` |
+| Theorem 6.2 (i), the value of `c(α)` | `c_closed_form_paper` | `HyperbolicLimit.lean` |
+| Theorem 6.2 (i), the maximum of `c(α)` | `c_max_paper` | `HyperbolicLimit.lean` |
+| Theorem 6.2 (iv), the region `Q` | `region_joined_paper` | `HyperbolicLimit.lean` |
+| Theorem 6.3 (iii), the estimates | `soft_bound_paper` | `HyperbolicLimit.lean` |
 
 ## How the statements relate to the paper
 
@@ -81,3 +88,10 @@ of Appendix B, and the experiments, which are in
 | `OllivierBF/TQ.lean` | edge mass, `ThreeApart`, distance-`3` pairs, blocks |
 | `OllivierBF/AttainableRange.lean` | Theorem 5.2 |
 | `OllivierBF/PaperTQ.lean` | Proposition 4.2 and Theorem 5.3 |
+| `OllivierBF/Determinacy.lean` | Lemma 6.1 |
+| `OllivierBF/HyperbolicLimit.lean` | Theorems 6.2 and 6.3: the steps of the proofs that do not involve the Poisson process |
+
+Theorems 6.2 and 6.3 are formalized in the steps of their proofs that do not involve the Poisson
+process. The distribution of the typical edge (Mecke equation), the dominance probability given the
+endpoints (independence of Poisson thinnings), the expectations of exponential variables and the
+integral `C_T`, and the limits under dominated convergence are not formalized.
