@@ -15,3 +15,8 @@ import OllivierBF
 #print axioms OllivierBF.c_max_paper
 #print axioms OllivierBF.region_joined_paper
 #print axioms OllivierBF.soft_bound_paper
+#print axioms OllivierBF.LimitModel.hrg_zero_paper
+#print axioms OllivierBF.LimitModel.hrg_zero_dense_paper
+#print axioms OllivierBF.LimitModel.three_points_paper
+#print axioms OllivierBF.LimitModel.hrg_soft_paper
+#print axioms OllivierBF.LimitModel.hrg_soft_prob

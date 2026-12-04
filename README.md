@@ -34,6 +34,10 @@ lake build
 | Theorem 6.2 (i), the maximum of `c(α)` | `c_max_paper` | `HyperbolicLimit.lean` |
 | Theorem 6.2 (iv), the region `Q` | `region_joined_paper` | `HyperbolicLimit.lean` |
 | Theorem 6.3 (iii), the estimates | `soft_bound_paper` | `HyperbolicLimit.lean` |
+| Theorem 6.2 (i)–(iii), under `mecke` and `thinning` | `LimitModel.hrg_zero_paper` | `HRGZero.lean` |
+| Theorem 6.2 (iv), under `mecke` and `count` | `LimitModel.hrg_zero_dense_paper` | `HRGZero.lean` |
+| Theorem 6.2 (iv), the counting step | `LimitModel.three_points_paper` | `HRGZero.lean` |
+| Theorem 6.3, under `mecke` and `thinning` | `LimitModel.hrg_soft_paper`, `LimitModel.hrg_soft_prob` | `HRGSoft.lean` |
 
 ## How the statements relate to the paper
 
@@ -90,8 +94,11 @@ of Appendix B, and the experiments, which are in
 | `OllivierBF/PaperTQ.lean` | Proposition 4.2 and Theorem 5.3 |
 | `OllivierBF/Determinacy.lean` | Lemma 6.1 |
 | `OllivierBF/HyperbolicLimit.lean` | Theorems 6.2 and 6.3: the steps of the proofs that do not involve the Poisson process |
+| `OllivierBF/LimitModel.lean` | the law of the typical edge, the dominance formula, dominated convergence |
+| `OllivierBF/HRGZero.lean` | Theorem 6.2 |
+| `OllivierBF/HRGSoft.lean` | Theorem 6.3 |
 
-Theorems 6.2 and 6.3 are formalized in the steps of their proofs that do not involve the Poisson
-process. The distribution of the typical edge (Mecke equation), the dominance probability given the
-endpoints (independence of Poisson thinnings), the expectations of exponential variables and the
-integral `C_T`, and the limits under dominated convergence are not formalized.
+Theorems 6.2 and 6.3 take two hypotheses about the Poisson process, which the formalization states
+and does not prove, since Mathlib has no point processes, Palm distributions or Mecke equation:
+`mecke`, the law of the typical edge, and `thinning`, the dominance probability given its endpoints.
+Part (iv) of Theorem 6.2 takes `count` instead of `thinning`. Everything else in their proofs is proved.
