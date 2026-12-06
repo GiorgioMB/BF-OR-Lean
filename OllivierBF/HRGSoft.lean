@@ -212,7 +212,8 @@ lemma Lam_lt_top {α T yv yu d : ℝ} (hα : 1 / 2 < α) (hT0 : 0 < T) (hT1 : T 
     rw [← hval, ofReal_integral_eq_lintegral_ofReal hg hgnn]
     refine lintegral_mono fun x => ENNReal.ofReal_le_ofReal ?_
     have hs : |x| * Real.exp (-((yv + h) / 2)) = ‖x / a‖ := by
-      rw [Real.norm_eq_abs, abs_div, abs_of_pos ha0, ha, Real.exp_neg, div_eq_mul_inv]
+      rw [Real.norm_eq_abs, abs_div, abs_of_pos ha0, ha, Real.exp_neg]
+      exact (div_eq_mul_inv _ _).symm
     have hq1 : q T ‖x / a‖ ≤ 2 ^ (1 / T) * (1 + ‖x / a‖) ^ (-(1 / T)) :=
       q_le_bracket hT0 (norm_nonneg _)
     have hqv0 : 0 ≤ q T ‖x / a‖ := (q_pos (norm_nonneg _)).le
@@ -246,13 +247,27 @@ noncomputable def LamE (α T : ℝ) (e : (ℝ × ℝ) × ℝ) : ℝ≥0∞ :=
 noncomputable def LamE' (α T : ℝ) (e : (ℝ × ℝ) × ℝ) : ℝ≥0∞ :=
   Lam α T (e.1.1 + e.1.2) e.1.1 (e.2 * Real.exp ((2 * e.1.1 + e.1.2) / 2))
 
-lemma measurable_LamE (α T : ℝ) : Measurable (LamE α T) :=
-  (measurable_Lam α T).comp (by fun_prop : Measurable fun e : (ℝ × ℝ) × ℝ =>
-    (e.1.1, e.1.1 + e.1.2, e.2 * Real.exp ((2 * e.1.1 + e.1.2) / 2)))
+lemma measurable_LamE (α T : ℝ) : Measurable (LamE α T) := by
+  show Measurable fun e : (ℝ × ℝ) × ℝ =>
+    Lam α T e.1.1 (e.1.1 + e.1.2) (e.2 * Real.exp ((2 * e.1.1 + e.1.2) / 2))
+  have hk : Measurable fun z : (((ℝ × ℝ) × ℝ) × ℝ) × ℝ => ENNReal.ofReal (α / Real.pi *
+      Real.exp (-α * z.1.2) * q T (|z.2| * Real.exp (-((z.1.1.1.1 + z.1.2) / 2))) *
+      (1 - q T (|z.2 + z.1.1.2 * Real.exp ((2 * z.1.1.1.1 + z.1.1.1.2) / 2)| *
+        Real.exp (-((z.1.1.1.1 + z.1.1.1.2 + z.1.2) / 2))))) :=
+    ENNReal.measurable_ofReal.comp (by unfold q; fun_prop)
+  exact (hk.lintegral_prod_right' (ν := volume)).lintegral_prod_right'
+    (ν := volume.restrict (Ioi 0))
 
-lemma measurable_LamE' (α T : ℝ) : Measurable (LamE' α T) :=
-  (measurable_Lam α T).comp (by fun_prop : Measurable fun e : (ℝ × ℝ) × ℝ =>
-    (e.1.1 + e.1.2, e.1.1, e.2 * Real.exp ((2 * e.1.1 + e.1.2) / 2)))
+lemma measurable_LamE' (α T : ℝ) : Measurable (LamE' α T) := by
+  show Measurable fun e : (ℝ × ℝ) × ℝ =>
+    Lam α T (e.1.1 + e.1.2) e.1.1 (e.2 * Real.exp ((2 * e.1.1 + e.1.2) / 2))
+  have hk : Measurable fun z : (((ℝ × ℝ) × ℝ) × ℝ) × ℝ => ENNReal.ofReal (α / Real.pi *
+      Real.exp (-α * z.1.2) * q T (|z.2| * Real.exp (-((z.1.1.1.1 + z.1.1.1.2 + z.1.2) / 2))) *
+      (1 - q T (|z.2 + z.1.1.2 * Real.exp ((2 * z.1.1.1.1 + z.1.1.1.2) / 2)| *
+        Real.exp (-((z.1.1.1.1 + z.1.2) / 2))))) :=
+    ENNReal.measurable_ofReal.comp (by unfold q; fun_prop)
+  exact (hk.lintegral_prod_right' (ν := volume)).lintegral_prod_right'
+    (ν := volume.restrict (Ioi 0))
 
 /-- `D_T(α, ν)` for a law `μ` of the typical edge: the integral of `dom ν Λ Λ'`. -/
 noncomputable def DT (α T ν : ℝ) (μ : Measure ((ℝ × ℝ) × ℝ)) : ℝ :=
@@ -332,7 +347,7 @@ theorem hrg_soft_paper {α : ℝ} (hα : 1 / 2 < α) :
       Tendsto (fun T => DT α T ν (μ T)) (𝓝[<] 1) (𝓝 0)) := by
   refine ⟨fun T hT0 hT1 e hL hG hS => LamE_mem hα hT0 hT1 hL hG hS, ?_, ?_⟩
   · intro T hT0 hT1 μ hμ hpos
-    haveI := hμ
+    have := hμ
     have hmeas : ∀ ν, Measurable fun e : (ℝ × ℝ) × ℝ =>
         dom ν (LamE α T e).toReal (LamE' α T e).toReal := fun ν =>
       measurable_dom ν (measurable_LamE α T).ennreal_toReal (measurable_LamE' α T).ennreal_toReal
@@ -370,7 +385,7 @@ theorem hrg_soft_paper {α : ℝ} (hα : 1 / 2 < α) :
   · intro ν hν μ hμ hmarg hS
     have hβ : 0 < α - 1 / 2 := by linarith
     have hα0 : 0 < α := by linarith
-    haveI := isProbabilityMeasure_heights hβ
+    have := isProbabilityMeasure_heights hβ
     -- the lower bound of `Λ` and `Λ'` tends to `∞` as `T ↑ 1`
     have hKlim : ∀ x : ℝ × ℝ, 0 ≤ x.1 → 0 ≤ x.2 →
         Tendsto (fun T => lowerBound α T x) (𝓝[<] 1) atTop := by
@@ -434,7 +449,7 @@ theorem hrg_soft_paper {α : ℝ} (hα : 1 / 2 < α) :
     have hupper : ∀ T, 0 < T → T < 1 → DT α T ν (μ T) ≤
         ∫ x, 2 * Real.exp (-(ν * lowerBound α T x)) ∂heights (α - 1 / 2) := by
       intro T hT0 hT1
-      haveI := hμ T
+      have := hμ T
       have hpos : ∀ᵐ e ∂μ T, 0 ≤ e.1.1 ∧ 0 ≤ e.1.2 ∧ 0 ≤ e.2 := by
         have hs : MeasurableSet {x : ℝ × ℝ | 0 < x.1 ∧ 0 < x.2} :=
           (measurableSet_lt measurable_const measurable_fst).inter
@@ -486,7 +501,7 @@ theorem hrg_soft_paper {α : ℝ} (hα : 1 / 2 < α) :
       simpa using h
     refine tendsto_of_tendsto_of_tendsto_of_le_of_le' tendsto_const_nhds hlimB ?_ ?_
     · exact Eventually.of_forall fun T => show (0 : ℝ) ≤ DT α T ν (μ T) by
-        haveI := hμ T
+        have := hμ T
         exact integral_nonneg fun e => (dom_mem hν.le ENNReal.toReal_nonneg ENNReal.toReal_nonneg).1
     · filter_upwards [Ioo_mem_nhdsLT (show (0 : ℝ) < 1 by norm_num)] with T hT
       exact hupper T hT.1 hT.2

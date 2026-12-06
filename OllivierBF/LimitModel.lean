@@ -85,40 +85,38 @@ lemma isProbabilityMeasure_expLaw {r : ℝ} (hr : 0 < r) : IsProbabilityMeasure 
 instance : IsProbabilityMeasure unifLaw := ⟨by simp [unifLaw]⟩
 
 lemma isProbabilityMeasure_heights {β : ℝ} (hβ : 0 < β) : IsProbabilityMeasure (heights β) := by
-  haveI := isProbabilityMeasure_expLaw (show (0 : ℝ) < 2 * β by linarith)
-  haveI := isProbabilityMeasure_expLaw hβ
+  have := isProbabilityMeasure_expLaw (show (0 : ℝ) < 2 * β by linarith)
+  have := isProbabilityMeasure_expLaw hβ
   rw [heights]; infer_instance
 
 lemma isProbabilityMeasure_edge0 {β : ℝ} (hβ : 0 < β) : IsProbabilityMeasure (edge0 β) := by
-  haveI := isProbabilityMeasure_heights hβ
+  have := isProbabilityMeasure_heights hβ
   rw [edge0]; infer_instance
 
 /-- An exponential variable is positive. -/
 lemma ae_expLaw_pos (r : ℝ) : ∀ᵐ x ∂expLaw r, 0 < x := by
   have h : expLaw r ≪ volume.restrict (Ioi 0) := withDensity_absolutelyContinuous _ _
   have h2 : ∀ᵐ x ∂volume.restrict (Ioi (0 : ℝ)), x ∈ Ioi (0 : ℝ) := ae_restrict_mem measurableSet_Ioi
-  first
-    | exact (Measure.ae_le_iff_absolutelyContinuous.mpr h) h2
-    | exact h.ae_le h2
+  exact (Measure.ae_le_iff_absolutelyContinuous.mpr h) h2
 
 /-- The heights of the typical edge are positive. -/
 lemma ae_heights_pos (β : ℝ) : ∀ᵐ x ∂heights β, 0 < x.1 ∧ 0 < x.2 := by
   have h1 : ∀ᵐ x ∂heights β, 0 < x.1 :=
     (Measure.quasiMeasurePreserving_fst :
-      Measure.QuasiMeasurePreserving Prod.fst (heights β) (expLaw (2 * β))).ae (ae_expLaw_pos _)
+      QuasiMeasurePreserving Prod.fst (heights β) (expLaw (2 * β))).ae (ae_expLaw_pos _)
   have h2 : ∀ᵐ x ∂heights β, 0 < x.2 :=
     (Measure.quasiMeasurePreserving_snd :
-      Measure.QuasiMeasurePreserving Prod.snd (heights β) (expLaw β)).ae (ae_expLaw_pos _)
+      QuasiMeasurePreserving Prod.snd (heights β) (expLaw β)).ae (ae_expLaw_pos _)
   filter_upwards [h1, h2] with x hx1 hx2 using ⟨hx1, hx2⟩
 
 /-- Under `edge0 β`: positive heights and `V ∈ [0, 1]`. -/
 lemma ae_edge0 (β : ℝ) : ∀ᵐ e ∂edge0 β, 0 < e.1.1 ∧ 0 < e.1.2 ∧ 0 ≤ e.2 ∧ e.2 ≤ 1 := by
   have h1 : ∀ᵐ e ∂edge0 β, 0 < e.1.1 ∧ 0 < e.1.2 :=
     (Measure.quasiMeasurePreserving_fst :
-      Measure.QuasiMeasurePreserving Prod.fst (edge0 β) (heights β)).ae (ae_heights_pos β)
+      QuasiMeasurePreserving Prod.fst (edge0 β) (heights β)).ae (ae_heights_pos β)
   have h2 : ∀ᵐ e ∂edge0 β, e.2 ∈ Icc (0 : ℝ) 1 :=
     (Measure.quasiMeasurePreserving_snd :
-      Measure.QuasiMeasurePreserving Prod.snd (edge0 β) unifLaw).ae (ae_restrict_mem measurableSet_Icc)
+      QuasiMeasurePreserving Prod.snd (edge0 β) unifLaw).ae (ae_restrict_mem measurableSet_Icc)
   filter_upwards [h1, h2] with e he1 he2 using ⟨he1.1, he1.2, he2.1, he2.2⟩
 
 /-! ### The dominance probability given the endpoints -/

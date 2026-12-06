@@ -46,9 +46,9 @@ heights, it is the length `e^{-L/2} (1 - e^{-G/2})` of an interval of `[0, 1]`; 
 product of two Laplace transforms of exponential laws. -/
 theorem edge0_cond {β : ℝ} (hβ : 0 < β) :
     edge0 β {e | Cond e} = ENNReal.ofReal (4 * β / ((4 * β + 1) * (2 * β + 1))) := by
-  haveI := isProbabilityMeasure_expLaw (show (0 : ℝ) < 2 * β by linarith)
-  haveI := isProbabilityMeasure_expLaw hβ
-  haveI := isProbabilityMeasure_heights hβ
+  have := isProbabilityMeasure_expLaw (show (0 : ℝ) < 2 * β by linarith)
+  have := isProbabilityMeasure_expLaw hβ
+  have := isProbabilityMeasure_heights hβ
   have slice : ∀ x : ℝ × ℝ, 0 < x.1 → 0 < x.2 → unifLaw (Prod.mk x ⁻¹' {e | Cond e}) =
       ENNReal.ofReal (Real.exp (-(1 / 2) * x.1) * (1 - Real.exp (-(1 / 2) * x.2))) := by
     intro x h1 h2
@@ -230,10 +230,8 @@ lemma phi_pos {α L G V : ℝ} (hα : 0 < α) (hL : 0 ≤ L) (hG : 0 ≤ G) (hV 
   obtain ⟨f, hf⟩ : ∃ f, f = δ / (2 * (D + 1)) := ⟨_, rfl⟩
   have hf0 : 0 < f := by rw [hf]; exact div_pos hδ0 (by linarith)
   have hDf : D * f ≤ δ / 2 := by
-    have hq : D / (D + 1) ≤ 1 := (div_le_one (by linarith)).mpr (by linarith)
-    calc D * f = D / (D + 1) * (δ / 2) := by rw [hf]; ring
-      _ ≤ 1 * (δ / 2) := mul_le_mul_of_nonneg_right hq (by linarith)
-      _ = δ / 2 := one_mul _
+    rw [hf, mul_div_assoc', div_le_iff₀ (show (0 : ℝ) < 2 * (D + 1) by linarith)]
+    nlinarith
   obtain ⟨h₀, hh₀⟩ : ∃ h₀, h₀ = 2 * Real.log (1 + f) := ⟨_, rfl⟩
   have hh₀0 : 0 < h₀ := by
     rw [hh₀]; have := Real.log_pos (show 1 < 1 + f by linarith); linarith
@@ -398,7 +396,7 @@ theorem hrg_zero_paper {α : ℝ} (hα : 1 / 2 < α) {Ω : Type*} [MeasurableSpa
     AntitoneOn (D0 α) (Ioi 0) ∧ Tendsto (D0 α) (𝓝[>] 0) (𝓝 1) ∧
     Tendsto (D0 α) atTop (𝓝 ((2 * α - 1) / (α * (4 * α - 1)))) := by
   have hβ : 0 < α - 1 / 2 := by linarith
-  haveI := isProbabilityMeasure_edge0 hβ
+  have := isProbabilityMeasure_edge0 hβ
   have hnn : 0 ≤ 4 * (α - 1 / 2) / ((4 * (α - 1 / 2) + 1) * (2 * (α - 1 / 2) + 1)) :=
     div_nonneg (by linarith) (mul_pos (by linarith) (by linarith)).le
   have hc : (edge0 (α - 1 / 2) {e | Cond e}).toReal = (2 * α - 1) / (α * (4 * α - 1)) := by
@@ -420,11 +418,13 @@ theorem hrg_zero_paper {α : ℝ} (hα : 1 / 2 < α) {Ω : Type*} [MeasurableSpa
       (hint ν hν.le) ?_
     filter_upwards [ae_edge0 (α - 1 / 2)] with e he
     by_cases hce : Cond e
-    · have h1 : ({e : (ℝ × ℝ) × ℝ | Cond e}.indicator 1 e : ℝ) = 1 := by simp [hce]
+    · have h1 : ({e : (ℝ × ℝ) × ℝ | Cond e}.indicator 1 e : ℝ) = 1 :=
+        Set.indicator_of_mem (show e ∈ {e : (ℝ × ℝ) × ℝ | Cond e} from hce) _
       have h0 : (Phi α e).toReal = 0 := by
         simp [Phi, phi_eq_zero (α := α) he.2.1.le he.2.2.1 hce]
       simp only [h1, h0, dom_zero_left, le_refl]
-    · have h1 : ({e : (ℝ × ℝ) × ℝ | Cond e}.indicator 1 e : ℝ) = 0 := by simp [hce]
+    · have h1 : ({e : (ℝ × ℝ) × ℝ | Cond e}.indicator 1 e : ℝ) = 0 :=
+        Set.indicator_of_notMem (show e ∉ {e : (ℝ × ℝ) × ℝ | Cond e} from hce) _
       rw [h1]
       exact (dom_mem hν.le ENNReal.toReal_nonneg ENNReal.toReal_nonneg).1
   have hanti : AntitoneOn (D0 α) (Ioi 0) := by
@@ -446,13 +446,15 @@ theorem hrg_zero_paper {α : ℝ} (hα : 1 / 2 < α) {Ω : Type*} [MeasurableSpa
       atTop (𝓝 ({e : (ℝ × ℝ) × ℝ | Cond e}.indicator 1 e)) := by
     filter_upwards [ae_edge0 (α - 1 / 2)] with e he
     by_cases hce : Cond e
-    · have h1 : ({e : (ℝ × ℝ) × ℝ | Cond e}.indicator 1 e : ℝ) = 1 := by simp [hce]
+    · have h1 : ({e : (ℝ × ℝ) × ℝ | Cond e}.indicator 1 e : ℝ) = 1 :=
+        Set.indicator_of_mem (show e ∈ {e : (ℝ × ℝ) × ℝ | Cond e} from hce) _
       have h0 : (Phi α e).toReal = 0 := by
         simp [Phi, phi_eq_zero (α := α) he.2.1.le he.2.2.1 hce]
       rw [h1, h0]
       simp only [dom_zero_left]
       exact tendsto_const_nhds
-    · have h1 : ({e : (ℝ × ℝ) × ℝ | Cond e}.indicator 1 e : ℝ) = 0 := by simp [hce]
+    · have h1 : ({e : (ℝ × ℝ) × ℝ | Cond e}.indicator 1 e : ℝ) = 0 :=
+        Set.indicator_of_notMem (show e ∉ {e : (ℝ × ℝ) × ℝ | Cond e} from hce) _
       rw [h1]
       exact tendsto_dom_atTop
         (ENNReal.toReal_pos (phi_pos (α := α) (by linarith) he.1.le he.2.1.le he.2.2.1 hce).ne'
@@ -517,7 +519,7 @@ theorem hrg_zero_dense_paper {α : ℝ} (hα : 1 / 2 < α) {Ω : Type*} [Measura
     (count : ∀ ν, 0 < ν → (P (closed ν)ᶜ).toReal ≤ ∫ ω, atMostTwo (ν * psi α (edge ω)) ∂P) :
     Tendsto (fun ν => (P (closed ν)).toReal) atTop (𝓝 1) := by
   have hβ : 0 < α - 1 / 2 := by linarith
-  haveI := isProbabilityMeasure_edge0 hβ
+  have := isProbabilityMeasure_edge0 hβ
   have hmeas : ∀ ν, Measurable fun e : (ℝ × ℝ) × ℝ => atMostTwo (ν * psi α e) := fun ν => by
     unfold atMostTwo psi; fun_prop
   have hI : Tendsto (fun ν => ∫ e, atMostTwo (ν * psi α e) ∂edge0 (α - 1 / 2)) atTop (𝓝 0) := by
@@ -552,7 +554,7 @@ any two points `w` and `z` some point of the set in `Q` is neither. -/
 theorem three_points_paper {X : Type*} [DecidableEq X] (S : Finset X) (Q : X → Prop)
     [DecidablePred Q] (h : 3 ≤ (S.filter Q).card) (w z : X) : ∃ q ∈ S, Q q ∧ q ≠ w ∧ q ≠ z := by
   by_contra hne
-  push_neg at hne
+  push Not at hne
   have hsub : S.filter Q ⊆ {w, z} := by
     intro q hq
     rw [Finset.mem_filter] at hq
