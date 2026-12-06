@@ -219,7 +219,7 @@ lemma phi_eq_zero {α L G V : ℝ} (hG : 0 ≤ G) (hV : 0 ≤ V)
 
 /-- Without the condition, the interval of the lower endpoint sticks out of that of the upper one at
 every height up to some `h₀ > 0`, by at least `min 2 (δ/2)`, so `Φ > 0`. -/
-lemma phi_pos {α L G V : ℝ} (hα : 0 < α) (hL : 0 ≤ L) (hG : 0 ≤ G) (hV : 0 ≤ V)
+lemma phi_pos {α L G V : ℝ} (hα : 0 < α) (hL : 0 ≤ L) (hG : 0 ≤ G)
     (hc : ¬V ≤ Real.exp (-(1 / 2) * L) * (1 - Real.exp (-(1 / 2) * G))) : 0 < phi α L G V := by
   obtain ⟨D, hD⟩ : ∃ D, D = Real.exp ((L + G) / 2) - Real.exp (L / 2) := ⟨_, rfl⟩
   obtain ⟨Δ, hΔ⟩ : ∃ Δ, Δ = V * Real.exp ((2 * L + G) / 2) := ⟨_, rfl⟩
@@ -457,7 +457,7 @@ theorem hrg_zero_paper {α : ℝ} (hα : 1 / 2 < α) {Ω : Type*} [MeasurableSpa
         Set.indicator_of_notMem (show e ∉ {e : (ℝ × ℝ) × ℝ | Cond e} from hce) _
       rw [h1]
       exact tendsto_dom_atTop
-        (ENNReal.toReal_pos (phi_pos (α := α) (by linarith) he.1.le he.2.1.le he.2.2.1 hce).ne'
+        (ENNReal.toReal_pos (phi_pos (α := α) (by linarith) he.1.le he.2.1.le hce).ne'
           (phi_lt_top hα).ne)
         (ENNReal.toReal_pos (phi'_pos (α := α) (by linarith) he.1.le he.2.1).ne' (phi'_lt_top hα).ne)
   have htop : Tendsto (D0 α) atTop (𝓝 ((2 * α - 1) / (α * (4 * α - 1)))) := by
