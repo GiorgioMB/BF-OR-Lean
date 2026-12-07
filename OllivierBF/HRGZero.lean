@@ -508,15 +508,18 @@ lemma tendsto_atMostTwo : Tendsto atMostTwo atTop (𝓝 0) := by
   refine h.congr fun m => ?_
   unfold atMostTwo; ring
 
-/-- Theorem 6.2 (iv) at temperature `0`: the typical edge is dominated or visibly closed with
-probability tending to `1` as `ν → ∞`, from the law of the typical edge (`mecke`) and `count`: given
-the endpoints, the edge is neither only if `Q` holds at most two points (`region_joined_paper`,
-`three_points_paper`), and their number is Poisson of mean `ν ψ`. -/
+/-- Theorem 6.2 (iv) at temperature `0`: the typical edge is dominated or visibly closed, seen from
+its endpoint of lower degree, with probability tending to `1` as `ν → ∞`, from the law of the
+typical edge (`mecke`) and `count`: given the endpoints, the edge is neither only if `Q` or its
+translate centered at the upper endpoint holds at most two points (`region_joined_paper`,
+`three_points_paper`), and each number is Poisson of mean `ν ψ`, so the probability is at most
+`2 * atMostTwo (ν * ψ)`. -/
 theorem hrg_zero_dense_paper {α : ℝ} (hα : 1 / 2 < α) {Ω : Type*} [MeasurableSpace Ω]
     {P : Measure Ω} [IsProbabilityMeasure P] {edge : Ω → (ℝ × ℝ) × ℝ} (hedge : Measurable edge)
     {closed : ℝ → Set Ω} (hclosed : ∀ ν, MeasurableSet (closed ν))
     (mecke : P.map edge = edge0 (α - 1 / 2))
-    (count : ∀ ν, 0 < ν → (P (closed ν)ᶜ).toReal ≤ ∫ ω, atMostTwo (ν * psi α (edge ω)) ∂P) :
+    (count : ∀ ν, 0 < ν →
+      (P (closed ν)ᶜ).toReal ≤ 2 * ∫ ω, atMostTwo (ν * psi α (edge ω)) ∂P) :
     Tendsto (fun ν => (P (closed ν)).toReal) atTop (𝓝 1) := by
   have hβ : 0 < α - 1 / 2 := by linarith
   have := isProbabilityMeasure_edge0 hβ
@@ -536,15 +539,15 @@ theorem hrg_zero_dense_paper {α : ℝ} (hα : 1 / 2 < α) {Ω : Type*} [Measura
     intro ν
     rw [← ENNReal.toReal_add (measure_ne_top P _) (measure_ne_top P _),
       prob_add_prob_compl (hclosed ν), ENNReal.toReal_one]
-  have hlow : Tendsto (fun ν => 1 - ∫ e, atMostTwo (ν * psi α e) ∂edge0 (α - 1 / 2))
+  have hlow : Tendsto (fun ν => 1 - 2 * ∫ e, atMostTwo (ν * psi α e) ∂edge0 (α - 1 / 2))
       atTop (𝓝 1) := by
     have h1 : Tendsto (fun _ : ℝ => (1 : ℝ)) atTop (𝓝 1) := tendsto_const_nhds
-    simpa using h1.sub hI
+    simpa using h1.sub (hI.const_mul 2)
   refine tendsto_of_tendsto_of_tendsto_of_le_of_le' hlow tendsto_const_nhds ?_ ?_
   · filter_upwards [eventually_gt_atTop 0] with ν hν
     have h := count ν hν
     rw [hmap ν] at h
-    show 1 - ∫ e, atMostTwo (ν * psi α e) ∂edge0 (α - 1 / 2) ≤ (P (closed ν)).toReal
+    show 1 - 2 * ∫ e, atMostTwo (ν * psi α e) ∂edge0 (α - 1 / 2) ≤ (P (closed ν)).toReal
     linarith [hsum ν]
   · exact Eventually.of_forall fun ν => show (P (closed ν)).toReal ≤ 1 by
       linarith [hsum ν, (ENNReal.toReal_nonneg : 0 ≤ (P (closed ν)ᶜ).toReal)]
