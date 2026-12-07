@@ -113,10 +113,11 @@ theorem c_max_paper :
     rw [div_eq_iff hden.ne']
     linear_combination (Real.sqrt 2 + 3 / 2) * hs2
 
-/-- Theorem 6.2 (iv), the region `Q`: with the lower endpoint at `(0, y)`, the upper one at `(Δ, y')`
-joined to it, `w = (x_w, y_w)` joined to the lower one and `z = (x_z, y_z)` joined to the upper one,
-every point `(t, h)` with `|t| ≤ 1` and `h ≥ y + y' + 2 log 3` is joined to the lower endpoint, to
-`w`, and to `z` (temperature `0`, heights at least `0`). -/
+/-- Theorem 6.2 (iv), the region `Q`: with one endpoint at `(0, y)` and the other at `(Δ, y')`
+joined to it, `w = (x_w, y_w)` joined to the first and `z = (x_z, y_z)` joined to the second, every
+point `(t, h)` with `|t| ≤ 1` and `h ≥ y + y' + 2 log 3` is joined to the first endpoint, to `w`,
+and to `z` (temperature `0`, heights at least `0`). No order of `y` and `y'` is assumed, so this is
+the region around either endpoint of the typical edge. -/
 theorem region_joined_paper {y y' Δ xw yw xz yz t h : ℝ} (hy : 0 ≤ y) (hy' : 0 ≤ y')
     (hyw : 0 ≤ yw) (hyz : 0 ≤ yz) (hΔ : |Δ| ≤ Real.exp ((y + y') / 2))
     (hw : |xw| ≤ Real.exp ((y + yw) / 2)) (hz : |xz - Δ| ≤ Real.exp ((y' + yz) / 2))
