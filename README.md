@@ -28,6 +28,8 @@ lake build
 | Theorem 5.3 (iii) | `tq_range_paper` | `PaperTQ.lean` |
 | Theorem 5.3 (iv), the bound `η'` | `tq_upper_blocks_paper` | `PaperTQ.lean` |
 | Lemma 6.1 | `determined_paper` | `Determinacy.lean` |
+| Proposition 6.4 (i), routing around the open pairs | `routing_paper` | `Routing.lean` |
+| Proposition 6.4 (ii), the width of the attainable range | `width_paper` | `Routing.lean` |
 | Theorem 6.2 (i), the condition | `threshold_dominance_paper` | `HyperbolicLimit.lean` |
 | Theorem 6.2 (i), its probability given the heights | `dominance_share_paper` | `HyperbolicLimit.lean` |
 | Theorem 6.2 (i), the value of `c(α)` | `c_closed_form_paper` | `HyperbolicLimit.lean` |
@@ -77,8 +79,9 @@ components, are instances. Part (i) holds for every partial plan, so the order o
 
 ## Not formalized
 
-Lemma 4.1 and Corollary 5.4 as stated, the running time in Theorem 5.3 (iv), the equality results
-of Appendix B, and the experiments, which are in
+Lemma 4.1 and Corollary 5.4 as stated, the running time in Theorem 5.3 (iv), Theorem 6.5 beyond
+its deterministic step (Proposition 6.4 (ii), `width_paper`), the equality results of Appendix B, and
+the experiments, which are in
 [Curvature-Transfer-Code](https://github.com/GiorgioMB/Curvature-Transfer-Code).
 
 ## Layout
@@ -93,6 +96,7 @@ of Appendix B, and the experiments, which are in
 | `OllivierBF/AttainableRange.lean` | Theorem 5.2 |
 | `OllivierBF/PaperTQ.lean` | Proposition 4.2 and Theorem 5.3 |
 | `OllivierBF/Determinacy.lean` | Lemma 6.1 |
+| `OllivierBF/Routing.lean` | Proposition 6.4: a single point when a coupling avoids the open pairs; the width of the range |
 | `OllivierBF/HyperbolicLimit.lean` | Theorems 6.2 and 6.3: the steps of the proofs that do not involve the Poisson process |
 | `OllivierBF/LimitModel.lean` | the law of the typical edge, the dominance formula, dominated convergence |
 | `OllivierBF/HRGZero.lean` | Theorem 6.2 |

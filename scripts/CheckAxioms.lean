@@ -9,6 +9,8 @@ import OllivierBF
 #print axioms OllivierBF.tq_range_paper
 #print axioms OllivierBF.tq_upper_blocks_paper
 #print axioms OllivierBF.determined_paper
+#print axioms OllivierBF.routing_paper
+#print axioms OllivierBF.width_paper
 #print axioms OllivierBF.threshold_dominance_paper
 #print axioms OllivierBF.dominance_share_paper
 #print axioms OllivierBF.c_closed_form_paper
