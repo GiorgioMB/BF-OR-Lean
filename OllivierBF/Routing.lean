@@ -46,8 +46,8 @@ lemma routing_savings {ρ : V → V → ℝ} (hρ : IsCoupling (resP μ i j) (re
     intro p q
     rcases (hρ.1 p q).lt_or_eq with hpos | hzero
     · by_cases hadj : G.Adj p q
-      · rw [if_pos hadj, chargedDist_of_adj hadj]; norm_num
-      · rw [if_neg hadj]
+      · rw [ite_eq_left hadj, chargedDist_of_adj hadj]; norm_num
+      · rw [ite_eq_right hadj]
         nlinarith [mul_nonneg (sub_nonneg.mpr (hvis p q hpos)) hpos.le]
     · rw [← hzero]; simp
   have hm : mass ρ = resMass μ i j := hρ.mass_eq
@@ -137,9 +137,10 @@ lemma product_savings {a b : V → ℝ} {M : ℝ} (hM : 0 < M) (ha : ∀ x, 0 �
     have key : (1 - max 0 (chargedDist G i j ∅ x y - 2)) * (a x * b y / M)
         ≤ (3 - chargedDist G i j ∅ x y) * (a x * b y / M) := by
       refine mul_le_mul_of_nonneg_right ?_ hp
-      rcases le_or_lt (chargedDist G i j ∅ x y) 2 with h | h
+      by_cases h : chargedDist G i j ∅ x y ≤ 2
       · rw [max_eq_left (by linarith)]; linarith
-      · rw [max_eq_right (by linarith)]; linarith
+      · have h' : 2 < chargedDist G i j ∅ x y := not_le.mp h
+        rw [max_eq_right (by linarith)]; linarith
     have key2 : max 0 (chargedDist G i j ∅ x y - 2) * (a x * b y / M)
         ≤ max 0 (chargedDist G i j ∅ x y - 2) * (resP μ i j x * resN μ i j y / M) :=
       mul_le_mul_of_nonneg_left hq hm0
