@@ -1,12 +1,12 @@
 /-
-  Theorem 6.2, with the proof of Appendix A, from two hypotheses about the Poisson process: `mecke`,
-  that `edge0 (α - 1/2)` is the law of the typical edge, and `thinning`, that the probability that the
-  typical edge is dominated is the integral of `dom ν Φ Φ'`. Part (iv) takes instead `count`: given the
-  endpoints, the edge is neither dominated nor visibly closed only if the region `Q` holds at most two
-  points, which a Poisson number of mean `ν ψ` does with probability `atMostTwo (ν ψ)`;
-  `region_joined_paper` and `three_points_paper` are the two steps of that implication. `Φ` and `Φ'`
-  integrate over the height the length of one interval outside the other; `lens` is the length of
-  their intersection.
+  Theorem 6.2, with the proof of Appendices A.5 to A.7, from two hypotheses about the Poisson
+  process: `mecke`, that `edge0 (α - 1/2)` is the law of the typical edge, and `thinning`, that the
+  probability that the typical edge is dominated is the integral of `dom ν Φ Φ'`. Part (iv) takes
+  instead `count`: given the endpoints, the edge is neither dominated nor visibly closed only if the
+  region `Q` holds at most two points, which a Poisson number of mean `ν ψ` does with probability
+  `atMostTwo (ν ψ)`; `region_joined_paper` and `three_points_paper` are the two steps of that
+  implication. `Φ` and `Φ'` integrate over the height the length of one interval outside the other;
+  `lens` is the length of their intersection.
 -/
 module
 

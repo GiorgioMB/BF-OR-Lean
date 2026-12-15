@@ -1,14 +1,14 @@
 /-
-  Section 6: the steps of the proofs of Theorems 6.2 and 6.3 (Appendix A) that do not involve the
-  Poisson process. They are statements about real numbers, with the heights `y ≥ 0` and horizontal
-  offsets of the infinite limit model: at temperature `0`, points `(x, y)` and `(x', y')` are joined
-  if `|x - x'| ≤ exp ((y + y') / 2)`, so the points joined to `(x, y)` at height `h` form the
-  interval of half-width `exp ((y + h) / 2)` around `x`; at temperature `T > 0`, they are joined with
-  probability `(1 + s ^ (1 / T))⁻¹`, `s = |x - x'| * exp (-(y + y') / 2)`.
+  Section 6: the steps of the proofs of Theorems 6.2 and 6.3 (Appendices A.7 and A.8) that do not
+  involve the Poisson process. They are statements about real numbers, with the heights `y ≥ 0` and
+  horizontal offsets of the infinite limit model: at temperature `0`, points `(x, y)` and `(x', y')`
+  are joined if `|x - x'| ≤ exp ((y + y') / 2)`, so the points joined to `(x, y)` at height `h` form
+  the interval of half-width `exp ((y + h) / 2)` around `x`; at temperature `T > 0`, they are joined
+  with probability `(1 + s ^ (1 / T))⁻¹`, `s = |x - x'| * exp (-(y + y') / 2)`.
 
-  Not formalized: the distribution of the typical edge (Mecke equation), the dominance
-  probability given the endpoints (independence of Poisson thinnings), the expectations of
-  exponential variables and the integral `C_T`, and the limits under dominated convergence.
+  `HRGZero.lean` and `HRGSoft.lean` prove the two theorems from these steps, under two hypotheses
+  about the Poisson process: the law of the typical edge (`mecke`) and the dominance probability
+  given its endpoints (`thinning`).
 -/
 module
 

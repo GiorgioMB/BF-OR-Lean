@@ -1,10 +1,10 @@
 /-
-  Lemma 6.1, with the proof of Appendix A. A pair `(x, y) ∈ U_i × U_j` is open if it is not a
+  Lemma 6.1, with the proof of Appendix A.4. A pair `(x, y) ∈ U_i × U_j` is open if it is not a
   cross edge and has no common neighbor in `C ∪ U_i`; these are the only pairs whose distance the
   local data leaves open. If no pair is open (`NoOpenPair`), then `dist_F = dist_∅` for every `F`
   (`chargedDist_eq_empty`), so the two ends of the attainable range of Theorem 5.2 coincide and
-  every connected consistent graph has curvature `κ_∅` (`determined_paper`). Dominated edges
-  (`U_i = ∅`) and visibly closed edges have no open pair (`noOpenPair_of`).
+  every connected consistent graph has curvature `κ_∅` (`determined_paper`). Dominated edges (`U_i =
+  ∅`) and visibly closed edges have no open pair (`noOpenPair_of`).
 -/
 module
 

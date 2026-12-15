@@ -1,11 +1,11 @@
 /-
-  Theorem 6.3, with the proof of Appendix A, at temperature `0 < T < 1`, from the same two hypotheses as
-  Theorem 6.2 (`hrg_soft_prob`). `Lam α T yv yu d` is the expected number, per unit `ν`, of the points
-  joined to an endpoint at height `yv` and not to an endpoint at height `yu` at horizontal distance `d`;
-  it depends on the offset only through `d = |Δ|`. At every position of the endpoints `0 < Λ < ∞`
-  (`Lam_ge`, `Lam_lt_top`), and the lower bound of `Lam_ge` depends only on the heights and tends to
-  `∞` as `T ↑ 1`. The conclusions hold for every law of the offset, and (iii) uses only the law of the
-  heights.
+  Theorem 6.3, with the proof of Appendices A.5 and A.8, at temperature `0 < T < 1`, from the same
+  two hypotheses as Theorem 6.2 (`hrg_soft_prob`). `Lam α T yv yu d` is the expected number, per
+  unit `ν`, of the points joined to an endpoint at height `yv` and not to an endpoint at height `yu`
+  at horizontal distance `d`; it depends on the offset only through `d = |Δ|`. At every position of
+  the endpoints `0 < Λ < ∞` (`Lam_ge`, `Lam_lt_top`), and the lower bound of `Lam_ge` depends only
+  on the heights and tends to `∞` as `T ↑ 1`. The conclusions hold for every law of the offset, and
+  (iii) uses only the law of the heights.
 -/
 module
 

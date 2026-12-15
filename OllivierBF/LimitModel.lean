@@ -1,13 +1,14 @@
 /-
   Section 6: the limit model of Theorems 6.2 and 6.3, and the facts about its laws that their proofs
-  use (Appendix A). The typical edge is `((L, G), V)`: lower height `L`, gap `G` between the heights,
-  and offset `V e^{(2L + G)/2}` between the endpoints. Under the Palm distribution of the edges, `L`
-  and `G` are independent, `Exp(2β)` and `Exp(β)` with `β = α - 1/2` (the order statistics of two
-  independent `Exp(β)` heights, by the memorylessness of the exponential law), and at temperature `0`
-  the offset is uniform given the heights, so that `V` is uniform on `[0, 1]` and independent of them
-  (`edge0`). That this is the law of the typical edge is the Mecke equation: Theorems 6.2 and 6.3 take
-  it as the hypothesis `mecke`. The dominance probability given the endpoints, which comes from the
-  independence of Poisson thinnings, is the hypothesis `thinning`; `dom` is its formula.
+  use (Appendices A.5 and A.6). The typical edge is `((L, G), V)`: lower height `L`, gap `G` between
+  the heights, and offset `V e^{(2L + G)/2}` between the endpoints. Under the Palm distribution of
+  the edges, `L` and `G` are independent, `Exp(2β)` and `Exp(β)` with `β = α - 1/2` (the order
+  statistics of two independent `Exp(β)` heights, by the memorylessness of the exponential law), and
+  at temperature `0` the offset is uniform given the heights, so that `V` is uniform on `[0, 1]` and
+  independent of them (`edge0`). That this is the law of the typical edge is the Mecke equation:
+  Theorems 6.2 and 6.3 take it as the hypothesis `mecke`. The dominance probability given the
+  endpoints, which comes from the independence of Poisson thinnings, is the hypothesis `thinning`;
+  `dom` is its formula.
 -/
 module
 
